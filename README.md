@@ -10,7 +10,7 @@ computer, so your bot token never goes to a third-party website.
 [Get started](#get-started) · [Connect](#connect-your-discord) · [Security](#your-login-stays-with-you) ·
 [Questions](#questions)
 
-![The editor: list of posts on the left, the text in the middle, a live preview on the right](docs/editor.png)
+![An open welcome post: list of posts on the left, the text in the middle, a live preview on the right](docs/editor.png)
 
 ## Why use it
 
@@ -23,6 +23,10 @@ computer, so your bot token never goes to a third-party website.
 - **All your channels in one place.** With a bot token you switch between channels and see the bot's posts in each.
 - **Made for announcements.** Publish to the servers that follow your announcement channel with one checkbox.
 - **Nothing extra to sign up for.** Your Discord is enough. Free, no ads, no tracking.
+
+**Pick a channel, write, send.** Every channel the bot can post in is one click away:
+
+![New post with the channel menu open and the preview on the right](docs/channels.png)
 
 ## Get started
 
