@@ -35,3 +35,7 @@ Discord lets bots and webhooks edit only their own messages, so posts by people 
 
 ## Tests
 `python -m unittest discover -s poster/tests`
+
+## License
+You may download and use this tool free of charge. No other permission is granted: without prior written permission you
+may not copy, modify, repack, reupload or redistribute it, or use its code in other projects. See [LICENSE](LICENSE).
