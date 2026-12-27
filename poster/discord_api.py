@@ -14,7 +14,7 @@ from multipart import encode
 
 API_BASE = "https://discord.com/api/v10"
 USER_AGENT = "DiscordBot (https://localhost, 1.0)"
-TOKEN_SHAPE = re.compile(r"^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$")
+TOKEN_SHAPE = re.compile(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+")
 ATTACHMENT_HOSTS = ("cdn.discordapp.com", "media.discordapp.net")
 ATTACHMENT_LIMIT = 25 * 1024 * 1024
 MAX_ATTEMPTS = 3
@@ -38,12 +38,22 @@ class DiscordError(RuntimeError):
         self.status = status
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """urllib would send the login along to wherever a redirect points."""
+
+    def redirect_request(self, *args):
+        return None
+
+
+_open_directly = urllib.request.build_opener(_NoRedirect).open
+
+
 class DiscordClient:
     """token None: calls go out without a login, as webhook calls do."""
 
-    def __init__(self, token: Optional[str] = None, opener: Callable = urllib.request.urlopen,
+    def __init__(self, token: Optional[str] = None, opener: Callable = _open_directly,
                  sleep: Callable = time.sleep):
-        if token is not None and not TOKEN_SHAPE.match(token):
+        if token is not None and not TOKEN_SHAPE.fullmatch(token):
             raise DiscordError(401, "This does not look like a bot token (three parts separated by dots).")
         self._token = token
         self._open = opener
@@ -62,7 +72,7 @@ class DiscordClient:
             self._sleep(wait)
         if status == NETWORK_ERROR:
             raise DiscordError(status, "No connection to Discord. Check your internet connection.")
-        if status >= 400:
+        if status >= 300:
             raise DiscordError(status, _explain(status, payload))
         return payload
 

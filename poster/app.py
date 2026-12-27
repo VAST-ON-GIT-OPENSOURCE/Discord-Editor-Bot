@@ -8,7 +8,7 @@ from connections import BotConnection, WebhookConnection
 from discord_api import DiscordClient, DiscordError, is_discord_file
 
 BOT_PREFIX = re.compile(r"^Bot\s+", re.IGNORECASE)
-MESSAGE_LINK = re.compile(r"(\d{15,21})/?$")
+MESSAGE_LINK = re.compile(r"([0-9]{15,21})/?$")
 
 
 class NotConnected(Exception):

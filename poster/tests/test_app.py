@@ -1,5 +1,8 @@
 import base64
+import threading
 import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from unittest.mock import patch
 
 from fake_discord import (CDN, GENERAL, NEWS, OTHER_SERVER, PNG, SERVER, TOKEN, VOICE, WEBHOOK_URL, FakeDiscord)
 
@@ -182,6 +185,13 @@ class BotEditorTest(unittest.TestCase):
             with self.assertRaises(DraftError):
                 self.save(channel=channel)
 
+    def test_only_plain_message_ids(self):
+        calls = len(self.discord.requests)
+        for message_id in ("500000000000000001\n", "\u0665" * 18, "../../x", 5):
+            with self.assertRaises(DraftError):
+                self.save(edit=message_id)
+        self.assertEqual(len(self.discord.requests), calls)
+
     def test_publish_only_when_asked(self):
         self.save(channel=NEWS)
         self.assertFalse(self.discord.requests[-1][1].endswith("/crosspost"))
@@ -235,6 +245,28 @@ class ClientTest(unittest.TestCase):
         with self.assertRaises(DiscordError):
             DiscordClient(TOKEN, broken).request("POST", "/channels/1/messages", {})
         self.assertEqual(len(calls), 1)
+
+    def test_login_is_not_carried_along_a_redirect(self):
+        seen = []
+
+        class Redirecting(BaseHTTPRequestHandler):
+            def do_GET(self):
+                seen.append(self.path)
+                self.send_response(302)
+                self.send_header("Location", "/elsewhere")
+                self.end_headers()
+
+            def log_message(self, *args):
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), Redirecting)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        with patch("discord_api.API_BASE", f"http://127.0.0.1:{server.server_address[1]}"):
+            with self.assertRaises(DiscordError):
+                DiscordClient(TOKEN).request("GET", "/start")
+        self.assertEqual(seen, ["/start"])
 
     def test_downloads_only_from_discord(self):
         for url in ("https://evil.example/attachments/a.png", "http://cdn.discordapp.com/attachments/a.png", "file:///etc"):

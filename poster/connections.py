@@ -16,13 +16,13 @@ PAGE = 100
 PAGES_PER_CALL = 5
 # View channels, send messages, embed links, attach files, read message history
 BOT_PERMISSIONS = 1 << 10 | 1 << 11 | 1 << 14 | 1 << 15 | 1 << 16
-SNOWFLAKE = re.compile(r"^\d{15,21}$")
+SNOWFLAKE = re.compile(r"[0-9]{15,21}")
 WEBHOOK_HOSTS = ("discord.com", "discordapp.com", "ptb.discord.com", "canary.discord.com")
-WEBHOOK_PATH = re.compile(r"^/api(?:/v\d+)?/webhooks/(\d{15,21})/([A-Za-z0-9_-]+)/?$")
+WEBHOOK_PATH = re.compile(r"/api(?:/v[0-9]+)?/webhooks/([0-9]{15,21})/([A-Za-z0-9_-]+)/?")
 
 
 def checked_id(value) -> str:
-    if not isinstance(value, str) or not SNOWFLAKE.match(value):
+    if not isinstance(value, str) or not SNOWFLAKE.fullmatch(value):
         raise DraftError("Unknown channel, server or post.")
     return value
 
@@ -153,7 +153,7 @@ class WebhookConnection:
 def _webhook_path(url: str) -> str:
     """Rebuilt from its checked parts: the tool never calls an address someone pasted."""
     parsed = urlparse(url)
-    match = WEBHOOK_PATH.match(parsed.path)
+    match = WEBHOOK_PATH.fullmatch(parsed.path)
     if parsed.scheme != "https" or parsed.netloc not in WEBHOOK_HOSTS or not match:
         raise DraftError("This is not a Discord webhook URL (https://discord.com/api/webhooks/…).")
     return f"/webhooks/{match[1]}/{match[2]}"
