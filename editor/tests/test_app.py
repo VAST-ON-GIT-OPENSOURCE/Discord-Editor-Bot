@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from fake_discord import (CDN, GENERAL, NEWS, OTHER_SERVER, PNG, SERVER, TOKEN, VOICE, WEBHOOK_URL, FakeDiscord)
 
-from app import NotConnected, PosterApp
+from app import NotConnected, EditorApp
 from discord_api import DiscordClient, DiscordError
 from posts import DraftError
 
@@ -19,7 +19,7 @@ def draft(**changes):
 
 
 def app_for(discord):
-    return PosterApp(lambda token: DiscordClient(token, discord.open, sleep=lambda seconds: None))
+    return EditorApp(lambda token: DiscordClient(token, discord.open, sleep=lambda seconds: None))
 
 
 class ConnectTest(unittest.TestCase):

@@ -15,7 +15,7 @@ class NotConnected(Exception):
     pass
 
 
-class PosterApp:
+class EditorApp:
     def __init__(self, client_factory: Callable = DiscordClient):
         self._client_factory = client_factory
         self._connection = None

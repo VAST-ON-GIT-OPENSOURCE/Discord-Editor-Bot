@@ -18,7 +18,7 @@ function show(connection) {
 bindSetup(show);
 bindEditor();
 $("disconnect").addEventListener("click", async () => show(await api("/api/disconnect", {})));
-document.addEventListener("poster:disconnected", () => show({ stage: "disconnected" }));
+document.addEventListener("editor:disconnected", () => show({ stage: "disconnected" }));
 api("/api/state").then(show, (err) => {
   show({ stage: "disconnected" });
   $("setup-status").textContent = err.message;

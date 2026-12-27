@@ -1,6 +1,6 @@
 @echo off
-title Discord Poster
-cd /d "%~dp0poster"
+title Discord Editor Bot
+cd /d "%~dp0editor"
 where python >nul 2>nul || (
   echo Python is missing. Please install it: https://www.python.org/downloads/
   pause

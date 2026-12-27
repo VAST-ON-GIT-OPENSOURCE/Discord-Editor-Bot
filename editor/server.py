@@ -1,4 +1,4 @@
-"""Discord Poster: a local web page to write and edit posts on your own Discord server.
+"""Discord Editor Bot: a local web page to write and edit posts on your own Discord server.
 
 It listens on 127.0.0.1 only. Every API call needs the session key that is baked into the page at start, so other web
 pages in the browser cannot use the tool.
@@ -13,7 +13,7 @@ from pathlib import Path
 from secrets import compare_digest, token_urlsafe
 from urllib.parse import parse_qs, urlparse
 
-from app import NotConnected, PosterApp
+from app import NotConnected, EditorApp
 from discord_api import DiscordError
 from posts import DraftError
 
@@ -36,13 +36,13 @@ class Forbidden(Exception):
     pass
 
 
-def create_server(app: PosterApp, session: str, port: int = PORT) -> ThreadingHTTPServer:
+def create_server(app: EditorApp, session: str, port: int = PORT) -> ThreadingHTTPServer:
     httpd = ThreadingHTTPServer((HOST, port), _handler_class(app, session))
     httpd.allowed_hosts = {f"{HOST}:{httpd.server_address[1]}", f"localhost:{httpd.server_address[1]}"}
     return httpd
 
 
-def _handler_class(app: PosterApp, session: str):
+def _handler_class(app: EditorApp, session: str):
     page = (WEB / "index.html").read_text(encoding="utf-8").replace("__SESSION__", session).encode("utf-8")
     reads = {"/api/state": lambda _query: app.state(), "/api/entries": app.entries, "/api/entry": app.entry}
     writes = {"/api/connect": app.connect, "/api/server": app.choose_server, "/api/disconnect": app.disconnect,
@@ -78,7 +78,7 @@ def _handler_class(app: PosterApp, session: str):
             return self._route(writes.get(urlparse(self.path).path), payload)
 
         def _route(self, action, argument: dict):
-            if not compare_digest(self.headers.get("X-Poster-Session", "").encode(), session.encode()):
+            if not compare_digest(self.headers.get("X-Editor-Session", "").encode(), session.encode()):
                 raise Forbidden()
             if action is None:
                 return self._send_json(404, {"error": "Unknown address."})
@@ -121,22 +121,22 @@ def _handler_class(app: PosterApp, session: str):
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Discord Poster")
+    parser = argparse.ArgumentParser(description="Discord Editor Bot")
     parser.add_argument("--no-browser", action="store_true", help="do not open the page in the browser")
     args = parser.parse_args(argv)
-    app, session = PosterApp(), token_urlsafe(24)
+    app, session = EditorApp(), token_urlsafe(24)
     try:
         httpd = create_server(app, session)
     except OSError:  # port taken, for example by a second window
         httpd = create_server(app, session, port=0)
     url = f"http://{HOST}:{httpd.server_address[1]}/"
-    print(f"Discord Poster is running: {url}\nKeep this window open. Closing it ends the tool and forgets your login.")
+    print(f"Discord Editor Bot is running: {url}\nKeep this window open. Closing it ends the tool and forgets your login.")
     if not args.no_browser:
         webbrowser.open(url)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
-        print("Discord Poster stopped.")
+        print("Discord Editor Bot stopped.")
     return 0
 
 

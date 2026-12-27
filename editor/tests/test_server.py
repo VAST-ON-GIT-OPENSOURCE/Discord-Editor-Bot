@@ -5,7 +5,7 @@ import unittest
 
 from fake_discord import GENERAL, TOKEN, FakeDiscord
 
-from app import PosterApp
+from app import EditorApp
 from discord_api import DiscordClient
 from server import STATIC, create_server
 
@@ -15,7 +15,7 @@ SESSION = "test-session"
 class ServerTest(unittest.TestCase):
     def setUp(self):
         discord = FakeDiscord()
-        self.httpd = create_server(PosterApp(lambda token: DiscordClient(token, discord.open)), SESSION, port=0)
+        self.httpd = create_server(EditorApp(lambda token: DiscordClient(token, discord.open)), SESSION, port=0)
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
         self.addCleanup(self.httpd.server_close)
         self.addCleanup(self.httpd.shutdown)
@@ -24,7 +24,7 @@ class ServerTest(unittest.TestCase):
         connection = http.client.HTTPConnection("127.0.0.1", self.httpd.server_address[1], timeout=5)
         self.addCleanup(connection.close)
         data = body if isinstance(body, (str, type(None))) else json.dumps(body)
-        connection.request(method, path, data, {"X-Poster-Session": SESSION, **(headers or {})})
+        connection.request(method, path, data, {"X-Editor-Session": SESSION, **(headers or {})})
         response = connection.getresponse()
         return response, response.read().decode()
 
@@ -43,7 +43,7 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.call("GET", f"/api/entries?channel={GENERAL}")[0].status, 200)
 
     def test_refuses_foreign_pages(self):
-        self.assertEqual(self.call("GET", "/api/state", headers={"X-Poster-Session": "wrong"})[0].status, 403)
+        self.assertEqual(self.call("GET", "/api/state", headers={"X-Editor-Session": "wrong"})[0].status, 403)
         self.assertEqual(self.call("GET", "/", headers={"Host": "evil.example"})[0].status, 403)
 
     def test_bad_requests(self):

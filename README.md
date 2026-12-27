@@ -1,4 +1,4 @@
-# Discord Poster
+# Discord Editor Bot
 
 Write posts for your Discord server in a small local web page, with images, formatting and a live preview, and edit
 posts that are already there. It runs on your own computer and talks only to Discord.
@@ -6,8 +6,8 @@ posts that are already there. It runs on your own computer and talks only to Dis
 ## Start
 You need [Python](https://www.python.org/downloads/) 3.9 or newer, nothing else.
 
-- **Windows:** download this repository and double-click `Start-Poster.bat`
-- **macOS / Linux:** `sh start-poster.sh`
+- **Windows:** download this repository and double-click `Start-Editor.bat`
+- **macOS / Linux:** `sh start-editor.sh`
 
 Your browser opens the tool. Keep the window open while you use it.
 
@@ -34,7 +34,7 @@ Discord lets bots and webhooks edit only their own messages, so posts by people 
 - Treat both like a password. If one leaks, reset the token or delete the webhook in Discord.
 
 ## Tests
-`python -m unittest discover -s poster/tests`
+`python -m unittest discover -s editor/tests`
 
 ## License
 You may download and use this tool free of charge. No other permission is granted: without prior written permission you
